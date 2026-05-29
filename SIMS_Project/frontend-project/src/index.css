@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream text-graphite font-sans antialiased;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-rust hover:bg-ember text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] text-base;
+  }
+
+  .btn-secondary {
+    @apply bg-graphite hover:bg-ink text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] text-base;
+  }
+
+  .btn-danger {
+    @apply bg-rust hover:bg-ember text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] text-base;
+  }
+
+  .input-field {
+    @apply w-full px-5 py-3 border-2 border-peach rounded-xl bg-white text-graphite placeholder-graphite/50 focus:outline-none focus:ring-2 focus:ring-rust focus:border-transparent transition-all duration-200 text-base;
+  }
+
+  .card-dashboard {
+    @apply bg-white rounded-2xl shadow-card hover:shadow-card-hover transition-all duration-300 p-8 cursor-pointer border border-peach hover:border-rust;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-2.5 px-5 py-2.5 rounded-xl transition-all duration-200 text-graphite/70 hover:text-rust hover:bg-rust-light font-medium text-base;
+  }
+
+  .nav-link.active {
+    @apply text-rust bg-rust-light;
+  }
+
+  .table-header {
+    @apply px-5 py-4 text-left text-sm font-semibold text-graphite uppercase tracking-wider bg-peach/50;
+  }
+
+  .table-cell {
+    @apply px-5 py-4 text-base text-graphite;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area, .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

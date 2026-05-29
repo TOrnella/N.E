@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project Explanation - SIMS</title>
+<style>
+@page { margin: 2cm; }
+body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #222; line-height: 1.7; }
+h1 { color: #A35E47; border-bottom: 3px solid #A35E47; padding-bottom: 10px; }
+h2 { color: #464646; margin-top: 35px; border-bottom: 1px solid #e0dfdf; padding-bottom: 8px; }
+h3 { color: #A35E47; }
+pre { background: #f7f3f1; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 13px; border: 1px solid #e0dfdf; }
+code { background: #f0efef; padding: 2px 6px; border-radius: 4px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+th { background: #f0efef; }
+</style>
+</head>
+<body>
+
+<h1>Project Explanation - SIMS</h1>
+<p><strong>Stock Inventory Management System for SmartPark (Rubavu, Rwanda)</strong></p>
+
+<h2>1. Project Overview</h2>
+<p>SIMS is a full-stack web application developed using the MERN stack (MongoDB, Express.js, React.js, Node.js). It replaces SmartPark's manual paper-based inventory system with a digital solution that handles spare parts registration, stock-in, stock-out, and generates daily reports. The system features session-based authentication with encrypted passwords, a responsive dashboard with quick navigation cards, and full CRUD operations for stock-out records (insert-only for spare parts and stock-in as per requirements).</p>
+
+<h2>2. Architecture</h2>
+<p>The application follows a 3-tier client-server architecture:</p>
+<ul>
+<li><strong>Frontend (React + Vite + Tailwind CSS)</strong> — Runs on port 5173, handles UI rendering, form validation, and API communication via Axios</li>
+<li><strong>Backend (Express.js + Node.js)</strong> — Runs on port 5000, handles business logic, authentication, and CRUD operations</li>
+<li><strong>Database (MongoDB)</strong> — Port 27017, stores all application data in the SIMS database with collections: users, spareparts, stockins, stockouts, sessions</li>
+</ul>
+
+<h2>3. Project Structure</h2>
+
+<h3>Backend (backend-project/)</h3>
+<pre>
+backend-project/
+  config/
+    db.js              — MongoDB connection using Mongoose
+  models/
+    User.js            — User schema with bcrypt password hashing
+    SparePart.js       — Spare part schema (name, category, qty, prices)
+    StockIn.js         — Stock in schema (FK to SparePart, qty, date)
+    StockOut.js        — Stock out schema (FK to SparePart, qty, prices, date)
+  controllers/
+    authController.js      — Register, login, logout, forgot/reset password
+    sparePartController.js — Create & read spare parts (insert only)
+    stockInController.js   — Create & read stock in records (insert only)
+    stockOutController.js  — Full CRUD: create, read, update, delete
+    reportController.js    — Daily stock status & daily stock out report
+  middleware/
+    authMiddleware.js  — Session-based authentication check
+  routes/
+    authRoutes.js, sparePartRoutes.js, stockInRoutes.js,
+    stockOutRoutes.js, reportRoutes.js
+  server.js            — Express app entry point with session config
+  .env                 — Environment variables (PORT, MONGO_URI, SESSION_SECRET)
+  package.json
+</pre>
+
+<h3>Frontend (frontend-project/)</h3>
+<pre>
+frontend-project/
+  src/
+    components/
+      Layout/
+        Sidebar.jsx    — Fixed left sidebar with nav links
+        Header.jsx     — Top header with search, notifications, user profile
+        Footer.jsx     — Bottom footer
+        MainLayout.jsx — Layout wrapper with auth check
+      Auth/
+        Login.jsx      — Login form with show/hide password
+        Register.jsx   — Registration form
+        ForgotPassword.jsx — Password reset request form
+    pages/
+      Dashboard.jsx    — Overview with stats cards + nav cards
+      SparePartPage.jsx — Spare parts CRUD (insert only + list)
+      StockInPage.jsx  — Stock in form + list
+      StockOutPage.jsx — Stock out full CRUD + list
+      ReportsPage.jsx  — Daily stock status + daily stock out report
+    utils/
+      api.js           — Axios instance with all API endpoints
+    App.jsx            — React Router configuration
+    main.jsx           — Entry point with BrowserRouter
+    index.css          — Tailwind directives + custom component classes
+  tailwind.config.js   — Design tokens (colors: #A35E47, #9C9A9A, #464646, cream, etc.)
+</pre>
+
+<h2>4. Authentication Flow</h2>
+<ol>
+<li><strong>Registration</strong> → User submits username, email, fullName, password → Password is hashed with bcrypt (12 salt rounds) → User document saved in MongoDB → Session created → Redirect to dashboard</li>
+<li><strong>Login</strong> → User submits username + password → Server compares with bcrypt → If match, session created with MongoDB store → Redirect to dashboard</li>
+<li><strong>Forgot Password</strong> → User enters email → Server finds user → Reset link sent (simulated) → User can reset password</li>
+<li><strong>Session</strong> → Sessions stored in MongoDB via connect-mongo → 24-hour expiry → All protected routes check req.session.userId</li>
+<li><strong>Logout</strong> → Session destroyed → Cookie cleared → Redirect to login</li>
+</ol>
+
+<h2>5. Business Logic</h2>
+
+<h3>Spare Parts (Insert only)</h3>
+<ul>
+<li>When a spare part is created, <code>totalPrice = quantity × unitPrice</code> is auto-computed</li>
+<li>Prevents manual calculation errors</li>
+</ul>
+
+<h3>Stock In (Insert only)</h3>
+<ul>
+<li>When stock is received: spare part's <code>quantity</code> increases by <code>stockInQuantity</code></li>
+<li><code>totalPrice</code> is recalculated: <code>quantity × unitPrice</code></li>
+</ul>
+
+<h3>Stock Out (Full CRUD)</h3>
+<ul>
+<li><strong>Create</strong>: Checks if sufficient stock exists before recording. Decreases spare part quantity. Auto-computes <code>stockOutTotalPrice = stockOutQuantity × stockOutUnitPrice</code>.</li>
+<li><strong>Read</strong>: Lists all stock out records with populated spare part details.</li>
+<li><strong>Update</strong>: Returns old quantity to stock, subtracts new quantity, recalculates total price. Validates stock availability.</li>
+<li><strong>Delete</strong>: Returns the stock-out quantity back to the spare part inventory to maintain data consistency.</li>
+</ul>
+
+<h3>Reports</h3>
+<ul>
+<li><strong>Daily Stock Status</strong>: Shows spare part name, stored quantity, total stock-in for the day, total stock-out for the day, and remaining quantity.</li>
+<li><strong>Daily Stock Out Report</strong>: Lists all stock-out records for a selected date with total records count and total value.</li>
+</ul>
+
+<h2>6. Database Schema (MongoDB Collections)</h2>
+
+<table>
+<tr><th>Collection</th><th>Key Fields</th><th>Indexes</th></tr>
+<tr><td>users</td><td>username (unique), email (unique), password (hashed), fullName, role</td><td>username_1, email_1</td></tr>
+<tr><td>spareparts</td><td>name, category, quantity (min:0), unitPrice, totalPrice</td><td>name_1</td></tr>
+<tr><td>stockins</td><td>sparePart (ObjectId → spareparts), stockInQuantity (min:1), stockInDate</td><td>sparePart_1, stockInDate_1</td></tr>
+<tr><td>stockouts</td><td>sparePart (ObjectId → spareparts), stockOutQuantity (min:1), stockOutUnitPrice, stockOutTotalPrice, stockOutDate</td><td>sparePart_1, stockOutDate_1</td></tr>
+<tr><td>sessions</td><td>_id, expires, session (JSON)</td><td>expires_1 (TTL)</td></tr>
+</table>
+
+<h2>7. API Endpoints</h2>
+
+<table>
+<tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+<tr><td>POST</td><td>/api/auth/register</td><td>No</td><td>Register new user</td></tr>
+<tr><td>POST</td><td>/api/auth/login</td><td>No</td><td>Login user</td></tr>
+<tr><td>POST</td><td>/api/auth/logout</td><td>Yes</td><td>Logout</td></tr>
+<tr><td>GET</td><td>/api/auth/me</td><td>Yes</td><td>Get current user</td></tr>
+<tr><td>POST</td><td>/api/auth/forgot-password</td><td>No</td><td>Request password reset</td></tr>
+<tr><td>POST</td><td>/api/auth/reset-password</td><td>No</td><td>Reset password</td></tr>
+<tr><td>POST</td><td>/api/spare-parts</td><td>Yes</td><td>Create spare part</td></tr>
+<tr><td>GET</td><td>/api/spare-parts</td><td>Yes</td><td>List spare parts</td></tr>
+<tr><td>POST</td><td>/api/stock-in</td><td>Yes</td><td>Record stock in</td></tr>
+<tr><td>GET</td><td>/api/stock-in</td><td>Yes</td><td>List stock in records</td></tr>
+<tr><td>POST</td><td>/api/stock-out</td><td>Yes</td><td>Create stock out</td></tr>
+<tr><td>GET</td><td>/api/stock-out</td><td>Yes</td><td>List stock out records</td></tr>
+<tr><td>GET</td><td>/api/stock-out/:id</td><td>Yes</td><td>Get stock out by ID</td></tr>
+<tr><td>PUT</td><td>/api/stock-out/:id</td><td>Yes</td><td>Update stock out</td></tr>
+<tr><td>DELETE</td><td>/api/stock-out/:id</td><td>Yes</td><td>Delete stock out</td></tr>
+<tr><td>GET</td><td>/api/reports/daily-stock-status</td><td>Yes</td><td>Daily stock status report</td></tr>
+<tr><td>GET</td><td>/api/reports/daily-stock-out-report</td><td>Yes</td><td>Daily stock out report</td></tr>
+</table>
+
+<h2>8. Security Measures</h2>
+<ul>
+<li><strong>Password Hashing</strong>: bcrypt with 12 salt rounds (configurable in User.js pre-save hook)</li>
+<li><strong>Session Security</strong>: httpOnly cookies prevent XSS attacks; session data stored server-side in MongoDB</li>
+<li><strong>Input Validation</strong>: Mongoose schema validation (required fields, min values, unique indexes)</li>
+<li><strong>Authentication Middleware</strong>: All API routes (except register/login/forgot-password) protected by requireAuth middleware</li>
+<li><strong>No Secrets in Code</strong>: .env file for sensitive configuration (MONGO_URI, SESSION_SECRET)</li>
+</ul>
+
+<h2>9. Color Palette & Design</h2>
+<table>
+<tr><th>Token</th><th>Hex</th><th>Usage</th></tr>
+<tr><td>Primary 500</td><td>#A35E47</td><td>Main buttons, active links, highlights</td></tr>
+<tr><td>Neutral 450</td><td>#9C9A9A</td><td>Secondary text, icons, borders</td></tr>
+<tr><td>Neutral 750</td><td>#464646</td><td>Body text, headings</td></tr>
+<tr><td>Dark</td><td>#000000</td><td>Strong headings, logo</td></tr>
+<tr><td>Cream</td><td>#FFFDF0</td><td>Page background</td></tr>
+<tr><td>Cream Dark</td><td>#F5EED8</td><td>Section backgrounds, gradients</td></tr>
+</table>
+
+<h2>10. How to Run</h2>
+<pre>
+# Terminal 1 - Backend
+cd backend-project
+npm install
+npm run dev   # Starts on port 5000
+
+# Terminal 2 - Frontend
+cd frontend-project
+npm install
+npm run dev   # Starts on port 5173
+
+# Make sure MongoDB is running on localhost:27017
+</pre>
+
+<hr>
+<p style="text-align:center; color:#9C9A9A; margin-top:40px;">SIMS - Project Explanation | Full Documentation</p>
+
+</body>
+</html>

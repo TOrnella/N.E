@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body {
+  background: radial-gradient(1200px 600px at 80% -10%, rgba(184,92,58,0.18), transparent),
+              radial-gradient(900px 500px at -10% 110%, rgba(26,26,26,0.4), transparent),
+              #1a1a1a;
+  color: #fdf6ee;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-loft-accent text-white font-semibold shadow-loft hover:bg-loft-accentHover transition disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-xl border border-loft-line text-loft-text hover:bg-loft-card transition;
+  }
+  .input {
+    @apply w-full bg-loft-surface border border-loft-line rounded-xl px-4 py-2.5 text-loft-text placeholder:text-loft-muted/70 focus:outline-none focus:border-loft-accent transition;
+  }
+  .label { @apply text-sm font-medium text-loft-muted mb-1 block; }
+  .card { @apply bg-loft-card/80 backdrop-blur border border-loft-line rounded-2xl p-6; }
+  .h-title { @apply font-display text-2xl md:text-3xl font-bold text-loft-text tracking-tight; }
+  .table-wrap { @apply overflow-x-auto rounded-2xl border border-loft-line; }
+  table.epms { @apply w-full text-sm; }
+  table.epms th { @apply text-left bg-loft-surface text-loft-muted font-semibold px-4 py-3 border-b border-loft-line; }
+  table.epms td { @apply px-4 py-3 border-b border-loft-line/70 text-loft-text; }
+}

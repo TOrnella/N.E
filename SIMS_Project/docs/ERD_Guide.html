@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ERD Guide - SIMS</title>
+<style>
+@page { margin: 2cm; }
+body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #222; line-height: 1.7; }
+h1 { color: #A35E47; border-bottom: 3px solid #A35E47; padding-bottom: 10px; }
+h2 { color: #464646; margin-top: 30px; }
+table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+th { background: #f0efef; }
+.entity-box { border: 2px solid #A35E47; border-radius: 8px; padding: 15px; margin: 10px 0; background: #FFFDF0; }
+.entity-box h3 { margin: 0 0 10px; color: #A35E47; }
+.entity-box p { margin: 3px 0; font-size: 14px; }
+.entity-box .pk { color: #c0392b; font-weight: bold; }
+.entity-box .fk { color: #2980b9; font-style: italic; }
+.relationship { background: #f7f3f1; padding: 12px 20px; border-radius: 8px; margin: 10px 0; border-left: 4px solid #A35E47; }
+</style>
+</head>
+<body>
+
+<h1>ERD Guide - Stock Inventory Management System (SIMS)</h1>
+<p><strong>Draw this on plain paper using pencils.</strong> Follow the structure below.</p>
+
+<h2>Step 1: Entities & Attributes</h2>
+
+<div class="entity-box">
+<h3>User</h3>
+<p><span class="pk">PK: user_id</span></p>
+<p>username (VARCHAR, NOT NULL, UNIQUE)</p>
+<p>email (VARCHAR, NOT NULL, UNIQUE)</p>
+<p>password (VARCHAR, NOT NULL, encrypted with bcrypt)</p>
+<p>fullName (VARCHAR, NOT NULL)</p>
+<p>role (VARCHAR, default 'admin')</p>
+</div>
+
+<div class="entity-box">
+<h3>Spare_Part</h3>
+<p><span class="pk">PK: spare_part_id</span></p>
+<p>name (VARCHAR, NOT NULL)</p>
+<p>category (VARCHAR, NOT NULL)</p>
+<p>quantity (INT, NOT NULL, min 0)</p>
+<p>unitPrice (DECIMAL, NOT NULL, min 0)</p>
+<p>totalPrice (DECIMAL, computed: quantity × unitPrice)</p>
+</div>
+
+<div class="entity-box">
+<h3>Stock_In</h3>
+<p><span class="pk">PK: stock_in_id</span></p>
+<p><span class="fk">FK: spare_part_id (ref: Spare_Part)</span></p>
+<p>stockInQuantity (INT, NOT NULL, min 1)</p>
+<p>stockInDate (DATE, NOT NULL)</p>
+</div>
+
+<div class="entity-box">
+<h3>Stock_Out</h3>
+<p><span class="pk">PK: stock_out_id</span></p>
+<p><span class="fk">FK: spare_part_id (ref: Spare_Part)</span></p>
+<p>stockOutQuantity (INT, NOT NULL, min 1)</p>
+<p>stockOutUnitPrice (DECIMAL, NOT NULL, min 0)</p>
+<p>stockOutTotalPrice (DECIMAL, computed: stockOutQuantity × stockOutUnitPrice)</p>
+<p>stockOutDate (DATE, NOT NULL)</p>
+</div>
+
+<h2>Step 2: Relationships & Cardinalities</h2>
+
+<div class="relationship">
+<strong>Spare_Part (1) ———< (M) Stock_In</strong><br>
+One Spare Part can have MANY Stock In records.<br>
+Each Stock In belongs to exactly ONE Spare Part.
+</div>
+
+<div class="relationship">
+<strong>Spare_Part (1) ———< (M) Stock_Out</strong><br>
+One Spare Part can have MANY Stock Out records.<br>
+Each Stock Out belongs to exactly ONE Spare Part.
+</div>
+
+<h2>Step 3: How to Draw (Pencil on Plain Paper)</h2>
+
+<ol>
+<li><strong>Rectangles</strong>: Draw 3 rectangles for Spare_Part, Stock_In, Stock_Out.</li>
+<li><strong>Inside each rectangle</strong>: Write the entity name at the top, then list attributes below.</li>
+<li><strong>Underline PKs</strong>: Underline spare_part_id in Spare_Part, stock_in_id in Stock_In, stock_out_id in Stock_Out.</li>
+<li><strong>Dotted underline FKs</strong>: Dotted-underline spare_part_id in Stock_In and Stock_Out.</li>
+<li><strong>Lines</strong>: Draw a line from Spare_Part to Stock_In and another from Spare_Part to Stock_Out.</li>
+<li><strong>Cardinality notation</strong>:
+  <ul>
+    <li>Near Spare_Part side: write "1" (one)</li>
+    <li>Near Stock_In side: write "M" (many) + crow's foot symbol</li>
+    <li>Near Stock_Out side: write "M" (many) + crow's foot symbol</li>
+  </ul>
+</li>
+</ol>
+
+<h2>ERD Symbol Key (Draw These)</h2>
+<table>
+<tr><th>Symbol</th><th>Meaning</th></tr>
+<tr><td>Rectangle</td><td>Entity</td></tr>
+<tr><td>Ellipse / inside rectangle</td><td>Attribute</td></tr>
+<tr><td>Underline</td><td>Primary Key</td></tr>
+<tr><td>Dotted underline</td><td>Foreign Key</td></tr>
+<tr><td>Diamond (optional)</td><td>Relationship label</td></tr>
+<tr><td>Line with "1"</td><td>One side of relationship</td></tr>
+<tr><td>Line with "M" + crow's foot</td><td>Many side of relationship</td></tr>
+</table>
+
+<hr>
+<p style="text-align:center; color:#9C9A9A; margin-top:40px;">SIMS - SmartPark Stock Inventory Management System | ERD v1.0</p>
+
+</body>
+</html>

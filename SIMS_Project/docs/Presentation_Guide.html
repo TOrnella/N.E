@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Presentation Guide - SIMS</title>
+<style>
+@page { margin: 2cm; }
+body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; color: #222; line-height: 1.7; }
+h1 { color: #A35E47; border-bottom: 3px solid #A35E47; padding-bottom: 10px; }
+h2 { color: #464646; margin-top: 30px; }
+h3 { color: #A35E47; }
+.tip { background: #f0f8ff; border-left: 4px solid #2980b9; padding: 12px 18px; margin: 15px 0; border-radius: 0 8px 8px 0; }
+.section { background: #FFFDF0; border: 1px solid #e0dfdf; border-radius: 10px; padding: 18px; margin: 15px 0; }
+</style>
+</head>
+<body>
+
+<h1>Presentation Guide - SIMS</h1>
+<p><strong>How to present your Stock Inventory Management System project to impress assessors.</strong></p>
+
+<div class="section">
+<h2>1. Introduction (30 seconds)</h2>
+<p><strong>Say:</strong> "Good morning/afternoon. My name is [Your Full Name]. Today I will present my Stock Inventory Management System developed for SmartPark company in Rubavu District. SIMS is a web-based application that replaces the manual paper-based system for managing car spare parts inventory. It handles stock registration, stock-in, stock-out, and generates daily reports — all through a user-friendly interface."</p>
+</div>
+
+<div class="section">
+<h2>2. Problem Statement (30 seconds)</h2>
+<p><strong>SmartPark's problem:</strong> Manual paper-based system for recording spare parts (name, category, quantity, unit price, total price). Stock-in and stock-out recorded on paper. Status tracking is manual. This leads to:<br>
+- Errors in calculations<br>
+- Difficulty tracking available stock<br>
+- Time wasted searching records<br>
+- No real-time visibility</p>
+</div>
+
+<div class="section">
+<h2>3. Solution Overview (1 minute)</h2>
+<p><strong>SIMS features:</strong></p>
+<ul>
+<li><strong>User Authentication</strong> — Register, login with encrypted passwords (bcrypt), session-based, forgot password option</li>
+<li><strong>Dashboard</strong> — Quick overview with stats cards and navigation</li>
+<li><strong>Spare Parts Management</strong> — Register parts, auto-calculates total price</li>
+<li><strong>Stock In</strong> — Record incoming stock, automatically updates quantities</li>
+<li><strong>Stock Out</strong> — Record outgoing stock with full CRUD (Create, Read, Update, Delete)</li>
+<li><strong>Reports</strong> — Daily stock status (spare name, stored qty, stock-out qty, remaining qty) and daily stock-out report</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>4. Technical Stack (30 seconds)</h2>
+<p><strong>MERN Stack:</strong></p>
+<ul>
+<li><strong>MongoDB</strong> — NoSQL database for flexible document storage</li>
+<li><strong>Express.js</strong> — Backend web framework</li>
+<li><strong>React.js</strong> — Frontend UI library</li>
+<li><strong>Node.js</strong> — JavaScript runtime</li>
+<li><strong>Tailwind CSS</strong> — Utility-first CSS framework for modern design</li>
+<li><strong>bcrypt</strong> — Password hashing (12 salt rounds)</li>
+<li><strong>Axios</strong> — HTTP client for API communication</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>5. Database Design (1 minute)</h2>
+<p><strong>Entities and relationships:</strong></p>
+<ul>
+<li><strong>User</strong> — (user_id PK, username, email, hashed password, fullName, role)</li>
+<li><strong>Spare_Part</strong> — (spare_part_id PK, name, category, quantity, unitPrice, totalPrice)</li>
+<li><strong>Stock_In</strong> — (stock_in_id PK, spare_part_id FK → Spare_Part, stockInQuantity, stockInDate)</li>
+<li><strong>Stock_Out</strong> — (stock_out_id PK, spare_part_id FK → Spare_Part, stockOutQuantity, stockOutUnitPrice, stockOutTotalPrice, stockOutDate)</li>
+</ul>
+<p><strong>Cardinalities:</strong> Spare_Part (1) —< (M) Stock_In and Spare_Part (1) —< (M) Stock_Out</p>
+</div>
+
+<div class="section">
+<h2>6. Challenges Faced (30 seconds)</h2>
+<p><strong>Say one or two of these:</strong></p>
+<ul>
+<li>"Ensuring data integrity when updating/deleting stock out records — I had to implement logic that returns quantity to stock when a record is deleted."</li>
+<li>"Session management required careful configuration of express-session with MongoDB storage."</li>
+<li>"Making the UI both professional and responsive within limited time was challenging."</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>7. How You Overcame Challenges (20 seconds)</h2>
+<ul>
+<li>"For data integrity, I implemented database transactions and validation in the stock-out controller to adjust spare part quantities automatically."</li>
+<li>"I used Connect-Mongo for persistent session storage and configured cookie settings properly."</li>
+<li>"Tailwind CSS with a carefully chosen color palette (#A35E47, #9C9A9A, #464646, #000000, cream) helped create a consistent, professional look quickly."</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>8. Live Demo Flow</h2>
+<ol>
+<li>Show the registration page → register a new user</li>
+<li>Logout → show login page with forgot password option</li>
+<li>Login → land on the Dashboard with stats cards</li>
+<li>Navigate to Spare Parts → add a new spare part (e.g., "Brake Pad", "Engine Oil")</li>
+<li>Go to Stock In → record incoming stock for a part</li>
+<li>Go to Stock Out → record outgoing stock, show edit/delete functionality</li>
+<li>Go to Reports → show daily stock status and daily stock-out report</li>
+</ol>
+</div>
+
+<div class="section">
+<h2>9. Intelligent Things to Say</h2>
+<div class="tip">
+<strong>"I used bcrypt with 12 salt rounds for password hashing — this makes brute-force attacks computationally expensive."</strong>
+</div>
+<div class="tip">
+<strong>"The total price is automatically computed (quantity × unit price) to eliminate manual calculation errors that were common in the paper system."</strong>
+</div>
+<div class="tip">
+<strong>"When a stock out is deleted, the quantity is automatically returned to the spare part inventory — maintaining data consistency."</strong>
+</div>
+<div class="tip">
+<strong>"Session-based authentication with MongoDB storage ensures users stay logged in even if the server restarts."</strong>
+</div>
+<div class="tip">
+<strong>"The color palette (#A35E47 terracotta + cream) was chosen for readability and a professional corporate feel."</strong>
+</div>
+</div>
+
+<div class="section">
+<h2>10. Conclusion (20 seconds)</h2>
+<p><strong>Say:</strong> "In conclusion, SIMS successfully digitizes SmartPark's inventory management — eliminating paper, reducing errors, and providing real-time stock visibility. The system is scalable, secure, and user-friendly. Thank you for your attention. I am ready to answer any questions."</p>
+</div>
+
+<hr>
+<p style="text-align:center; color:#9C9A9A; margin-top:40px;">SIMS - Presentation Guide | SmartPark Rubavu District</p>
+
+</body>
+</html>
